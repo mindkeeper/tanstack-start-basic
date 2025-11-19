@@ -1,12 +1,19 @@
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
+import TanStackQueryDevtools from "../integrations/tanstack-query/devtools"
+
 
 import Header from '../components/Header'
 
 import appCss from '../styles.css?url'
+import { QueryClient } from '@tanstack/react-query'
 
-export const Route = createRootRoute({
+interface RouteContext{
+  queryClient:QueryClient
+}
+
+export const Route = createRootRoute<RouteContext>({
   head: () => ({
     meta: [
       {
@@ -28,8 +35,14 @@ export const Route = createRootRoute({
     ],
   }),
 
-  shellComponent: RootDocument,
+  shellComponent: RootComponent,
 })
+
+function RootComponent(){
+  return <RootDocument>
+    <Outlet/>
+  </RootDocument>
+}
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
@@ -49,6 +62,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
               name: 'Tanstack Router',
               render: <TanStackRouterDevtoolsPanel />,
             },
+            TanStackQueryDevtools,
           ]}
         />
         <Scripts />
